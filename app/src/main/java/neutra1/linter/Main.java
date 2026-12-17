@@ -8,6 +8,7 @@ import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.Callable;
 
 import neutra1.linter.core.ASTTraverser;
 import neutra1.linter.core.Reporter;
@@ -24,6 +25,7 @@ import neutra1.linter.rules.impl.file.Rule05;
 import neutra1.linter.rules.impl.file.Rule11;
 import neutra1.linter.rules.impl.file.Rule06;
 import neutra1.linter.rules.impl.file.Rule07;
+import neutra1.linter.rules.impl.file.Rule08;
 import neutra1.linter.rules.impl.file.Rule21;
 import neutra1.linter.rules.impl.file.Rule31;
 import neutra1.linter.rules.impl.file.Rule12;
@@ -44,7 +46,7 @@ import picocli.CommandLine.Parameters;
     customSynopsis = "madrlint [-hOqV] [-n <rule>[,rule...]] [-o <outputFile>] [--output-format <format>] <madrFile>",
     version="1.1.0"
 )
-public class Main implements Runnable {
+public class Main implements Callable<Integer> {
 
     private final String RESET = "\u001B[0m";
     private final String RED   = "\u001B[31m";
@@ -65,7 +67,7 @@ public class Main implements Runnable {
     @Option(names = {"-r", "--root"}, description = "Set the root directory of the project. Defaults to current working directory if not specified.")
     private String root;
     @Override
-    public void run(){ 
+    public Integer call(){
         System.setProperty("jdk.httpclient.maxstreams", "200");
         String internalPath = currentDir.resolve(userPath).toString();
         LintContext.WORKING_DIR = currentDir.toString();
@@ -83,6 +85,7 @@ public class Main implements Runnable {
             new Rule05(),
             new Rule06(),
             new Rule07(),
+            new Rule08(),
             new Rule11(),
             new Rule12(),
             new Rule21(),
@@ -125,6 +128,7 @@ public class Main implements Runnable {
         else {
             reporter.outputDiagnostics(outputFile, disabledRuleCount, disabledRelevantRuleCount, totalRuleCount, override, quietMode, outputFormat);
         }
+        return reporter.hasViolations() ? 1 : 0;
     }
 
     public static void main(String[] args) {

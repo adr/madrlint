@@ -61,6 +61,10 @@ Working with this repository locally requires Java SDK 25 or newer and Rust to b
                                if left unspecified. Relevant for root relative resources validity check.
 ```
 
+### Exit codes
+
+`0` if no violations were found, `1` if violations were found or the input could not be read, `2` on invalid command-line usage.
+
 ## Rules
 
 Violations are reported with a rule ID such as `MADR01a`: the rule number, optionally followed by a letter identifying the specific check within that rule.
@@ -79,6 +83,7 @@ on individual MADRs.
 | `MADR05` | Only the title may have heading level 1.                                                                                                                                              |
 | `MADR06` | Headings must have the levels given in the MADR template.                                                                                                                             |
 | `MADR07` | Consequences (`a`) and Confirmation (`b`), if present, must be level-3 headings under Decision Outcome.                                                                               |
+| `MADR08` | The Title (`a`) and the level 2 headings defined in the template (`b`) must appear in the correct order.                                                                              |
 
 ### Link validity
 
