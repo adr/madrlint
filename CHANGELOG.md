@@ -7,6 +7,10 @@ and versions are release dates ([CalVer](https://calver.org/), `YYYY-MM-DD`).
 
 ## [Unreleased]
 
+### Changed
+
+- Versions are release dates, and new changes are released every morning. [#43](https://github.com/adr/madrlint/pull/43)
+
 ### Fixed
 
 - Anchor links into other files, such as `other.md#heading`, are checked against that file's headings instead of the linted file's, and a missing target file is reported as an invalid local path. [#38](https://github.com/adr/madrlint/pull/38)
