@@ -10,6 +10,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  merge_group:
 
 permissions:
   contents: write # needed to attach binaries to a Release on tag builds
