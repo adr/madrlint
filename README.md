@@ -5,7 +5,7 @@ Learn more about MADR in the [MADR template primer](https://www.ozimmer.ch/pract
 
 ## Run with JBang
 
-With [JBang](https://www.jbang.dev/) installed (requires JRE 25 or newer), the
+With [JBang](https://www.jbang.dev/) installed (Java 8 is the minimum required version, however Java 17 or higher is recommended), the
 linter can be run directly from this repository without cloning:
 
 ```shell
@@ -23,11 +23,11 @@ madrlint <madrFile>
 
 Installing the tool as a native executable is highly recommended.
 
-Head over to Release, download either the tarball or the `.zip` file depending on your operating system. Extract it to a directory and add it to your system PATH.
+Head over to the [latest release](https://github.com/adr/madrlint/releases/latest), download either the tarball or the `.zip` file depending on your operating system. Extract it to a directory and add it to your system PATH.
 
 ## How-to-test
 
-Working with this repository locally requires Java SDK 25 or newer and Rust to be installed on your system.
+Working with this repository locally requires Java 17 or newer (to run Gradle, which downloads JDK 25 for the build if it is missing) and [Rust](https://rust-lang.org/tools/install/) 1.91 or newer.
 
 1. Build and grab dependencies on the Rust side with `cargo build --release` inside `app\native\rust`
 2. Build and grab dependencies on the Java side with: `.\gradlew build`
