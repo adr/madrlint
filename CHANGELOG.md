@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `RULES.md` describes each rule with examples of violations and their fixes. [#44](https://github.com/adr/madrlint/pull/44)
+
 ### Fixed
 
 - Anchor links into other files, such as `other.md#heading`, are checked against that file's headings instead of the linted file's, and a missing target file is reported as an invalid local path. [#38](https://github.com/adr/madrlint/pull/38)

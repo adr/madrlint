@@ -2,6 +2,8 @@
   "config": {
     // Long lines are fine
     "MD013": false,
+    // Each version in the changelog has its own "Added", "Fixed", ...
+    "MD024": { "siblings_only": true },
     // RULES.md has stable anchors for linking to a rule
     "MD033": { "allowed_elements": ["a"] },
     "MD060": { "style": "aligned" }
