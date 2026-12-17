@@ -2,8 +2,8 @@ name: Native image
 
 # Builds standalone GraalVM native-image executables for Linux, macOS and
 # Windows. Every run uploads the binaries as downloadable workflow artifacts;
-# pushing a version tag (e.g. v1.2.3) additionally attaches them to the
-# matching GitHub Release.
+# a run for a version tag (e.g. v2026-12-17) additionally attaches them to the
+# matching GitHub Release. release.yml creates the tag and starts that run.
 
 on:
   push:
@@ -11,6 +11,7 @@ on:
     tags: ["v*"]
   pull_request:
   merge_group:
+  workflow_dispatch: # started by release.yml
 
 permissions:
   contents: write # needed to attach binaries to a Release on tag builds
@@ -55,6 +56,14 @@ jobs:
           java-version: "25"
           distribution: graalvm
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          main=app/src/main/java/neutra1/linter/Main.java
+          perl -pi -e 's/version="dev"/version="'"${GITHUB_REF_NAME#v}"'"/' "$main"
+          grep "version=\"${GITHUB_REF_NAME#v}\"" "$main"
 
       - name: Build native image
         # The GraalVM buildtools plugin's generateResourcesConfigFile task cannot be
@@ -150,10 +159,23 @@ jobs:
           find temp-macos -name "liblychee.dylib" -exec cp {} app/src/main/resources/natives/macos-aarch64/ \;
           find temp-macos -name "liblychee.dylib" -exec cp {} app/src/main/resources/natives/macos-x86_64/ \;
 
+      - name: Set version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          main=app/src/main/java/neutra1/linter/Main.java
+          perl -pi -e 's/version="dev"/version="'"${GITHUB_REF_NAME#v}"'"/' "$main"
+          grep "version=\"${GITHUB_REF_NAME#v}\"" "$main"
+
       - name: Build production JAR
         run: ./gradlew jar
 
       - name: Attach JAR to Release
         uses: softprops/action-gh-release@v3
         with:
-          files: app/build/libs/*.jar       
+          files: app/build/libs/*.jar
+
+      - name: Mark release as latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$GITHUB_REF_NAME" --prerelease=false --latest

@@ -1,0 +1,59 @@
+name: Daily release
+
+# Every morning: if CHANGELOG.md has entries under [Unreleased] that the
+# previous release did not have, release main as `v<YYYY-MM-DD>`.
+# "Run workflow" releases in between; at most one release per day.
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write # create the release and its tag
+  actions: write # start native.yml
+
+concurrency:
+  group: daily-release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Collect new changelog entries
+        id: notes
+        run: |
+          unreleased() { awk '/^## /{s=($0=="## [Unreleased]");next} /^\[/{s=0} s&&NF'; }
+          tag="v$(date -u +%F)"
+          previous=$(git describe --tags --abbrev=0 --match 'v*')
+          # v1.1.0 has no CHANGELOG.md
+          { git show "$previous:CHANGELOG.md" || true; } | unreleased | { grep -v '^### ' || true; } > released.txt
+          # Entries stay under [Unreleased] after a release, so drop the known ones, then the empty groups
+          unreleased < CHANGELOG.md | { grep -vxFf released.txt || true; } \
+            | awk '/^### /{h=$0;next} h{print (n++?"\n":"") h "\n";h=""} {print}' > notes.md
+          cat notes.md
+          if [ ! -s notes.md ]; then
+            echo "No new entries since $previous"
+          elif [ "$tag" = "$previous" ]; then
+            echo "$tag already exists; the entries go into the next release"
+          else
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Stays a pre-release until native.yml has attached all files, because
+      # jbang-catalog.json downloads the JAR from the latest release.
+      - name: Create release
+        if: steps.notes.outputs.tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.notes.outputs.tag }}
+        run: |
+          gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "$TAG" --notes-file notes.md --prerelease
+          # A tag created with GITHUB_TOKEN starts no workflow; a dispatch does
+          gh workflow run native.yml --ref "$TAG"

@@ -23,4 +23,8 @@ Notes for coding agents working on madrlint. User-facing documentation is in [RE
   Adding a source file or dependency means updating it; the JBang workflow verifies it compiles.
 - `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Add user-facing changes under `[Unreleased]`, linking the PR. CI validates it with [heylogs](https://github.com/nbbrd/heylogs).
+  Every morning, `.github/workflows/release.yml` releases `main` as `vYYYY-MM-DD` if there are new entries; without one, there is no release.
+  It does not edit the changelog. To move released entries into a dated section, run this in a PR with the date of the latest release:
+  `jbang com.github.nbbrd.heylogs:heylogs-cli:0.19.1:bin release CHANGELOG.md --tagging prefix:v --ref <date> --date <date>`.
+- The version in `Main.java` stays `dev`; `native.yml` sets it when building a release.
 - Markdown is linted by markdownlint-cli2 (`.markdownlint-cli2.jsonc`).
