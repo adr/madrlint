@@ -7,6 +7,10 @@ and versions are release dates ([CalVer](https://calver.org/), `YYYY-MM-DD`).
 
 ## [Unreleased]
 
+### Added
+
+- `RULES.md` describes each rule with examples of violations and their fixes. [#44](https://github.com/adr/madrlint/pull/44)
+
 ### Changed
 
 - Versions are release dates, and new changes are released every morning. [#43](https://github.com/adr/madrlint/pull/43)

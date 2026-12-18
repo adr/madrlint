@@ -21,6 +21,8 @@ Notes for coding agents working on madrlint. User-facing documentation is in [RE
 
 - `madrlint.java` (JBang launcher) lists every source file (`//SOURCES`) and dependency (`//DEPS`).
   Adding a source file or dependency means updating it; the JBang workflow verifies it compiles.
+- `RULES.md` describes every rule with a violating and a corrected example.
+  Adding or changing a rule means updating it.
 - `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Add user-facing changes under `[Unreleased]`, linking the PR. CI validates it with [heylogs](https://github.com/nbbrd/heylogs).
   Every morning, `.github/workflows/release.yml` releases `main` as `vYYYY-MM-DD` if there are new entries; without one, there is no release.
