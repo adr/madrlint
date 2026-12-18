@@ -67,53 +67,7 @@ Working with this repository locally requires Java 17 or newer (to run Gradle, w
 
 ## Rules
 
-Violations are reported with a rule ID such as `MADR01a`: the rule number, optionally followed by a letter identifying the specific check within that rule.
-To disable a rule, pass its ID or number to `-n`/`--no-warn` (e.g., `-n MADR01` or `-n 1` disables all `MADR01` checks).
-All rules with ID `MADR4x` are directory-level rules; they are checked for when an ADR directory is given in the argument. The rest is file-level rules that work
-on individual MADRs.
-
-### Structural integrity
-
-| ID       | Description                                                                                                                                                                           |
-|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `MADR01` | The mandatory sections must be present: Title (`a`), Context and Problem Statement (`b`), Considered Options (`c`), and Decision Outcome (`d`).                                       |
-| `MADR02` | No section may be empty.                                                                                                                                                              |
-| `MADR03` | The chosen option must be stated inside Decision Outcome (`a`), and it must come first in that section (`b`). Expected format: `Chosen option: <chosen option>, because <rationale>`. |
-| `MADR04` | The statement of the chosen option must be followed by a rationale: `Chosen option: <chosen option>, because <rationale>`.                                                            |
-| `MADR05` | Only the title may have heading level 1.                                                                                                                                              |
-| `MADR06` | Headings must have the levels given in the MADR template.                                                                                                                             |
-| `MADR07` | Consequences (`a`) and Confirmation (`b`), if present, must be level-3 headings under Decision Outcome.                                                                               |
-| `MADR08` | The Title (`a`) and the level 2 headings defined in the template (`b`) must appear in the correct order.                                                                              |
-
-### Link validity
-
-| ID       | Description                                                               |
-|----------|---------------------------------------------------------------------------|
-| `MADR11` | Internet links must be valid.                                             |
-| `MADR12` | Local links (anchor links, local paths to resources, etc.) must be valid. |
-
-### Syntactic validity
-
-| ID       | Description                                                      |
-|----------|------------------------------------------------------------------|
-| `MADR21` | Metadata content must have proper syntax adhering to YAML rules. |
-
-### Stylistic neutrality
-
-| ID       | Description                                   |
-|----------|-----------------------------------------------|
-| `MADR31` | Asterisks (`*`) must be used as list markers. |
-
-### Organizational soundness
-
-| ID       | Description                                                                                                              |
-|----------|--------------------------------------------------------------------------------------------------------------------------|
-| `MADR41` | The numbering of ADRs within the ADR directory must start with either `0000` or `0001` (`a`) and feature no skips (`b`). |
-| `MADR42` | No 'foreign' files may be present inside the ADR directory.                                                              |
-| `MADR43` | Numberings must not collide between MADRs in the same folder.                                                            |
-| `MADR44` | MADRs must follow the naming scheme `NNNN-brief-description.md`.                                                         |
-
-The rules are based on the [MADR template](https://github.com/adr/madr/blob/develop/template/adr-template.md).
+All rules are described in [RULES.md](RULES.md), with examples of violations and how to fix them.
 
 ## Related Work
 
