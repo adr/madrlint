@@ -44,7 +44,7 @@ import picocli.CommandLine.Parameters;
     description = "Lint MADR files",
     mixinStandardHelpOptions = true,
     customSynopsis = "madrlint [-hOqV] [-n <rule>[,rule...]] [-o <outputFile>] [--output-format <format>] <madrFile>",
-    version="1.1.0"
+    version="dev"
 )
 public class Main implements Callable<Integer> {
 

@@ -3,13 +3,17 @@
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+and versions are release dates ([CalVer](https://calver.org/), `YYYY-MM-DD`).
 
 ## [Unreleased]
 
 ### Added
 
 - `RULES.md` describes each rule with examples of violations and their fixes. [#44](https://github.com/adr/madrlint/pull/44)
+
+### Changed
+
+- Versions are release dates, and new changes are released every morning. [#43](https://github.com/adr/madrlint/pull/43)
 
 ### Fixed
 
