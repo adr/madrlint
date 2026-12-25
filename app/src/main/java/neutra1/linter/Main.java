@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
+import java.util.stream.Collectors;
 
 import neutra1.linter.core.ASTTraverser;
 import neutra1.linter.core.Reporter;
@@ -97,6 +98,7 @@ public class Main implements Callable<Integer> {
             new Rule43(),
             new Rule44()
         );
+        Set<Integer> ruleNumbers = rules.stream().map(rule -> rule.getRuleNumber()).collect(Collectors.toSet());
         
         if (Files.isRegularFile(Paths.get(internalPath))){
             if (ignoreFileHandler.isIgnored(internalPath)){
@@ -122,7 +124,7 @@ public class Main implements Callable<Integer> {
         Path madrPath = Paths.get(internalPath);
         Path adrDirectory = Files.isDirectory(madrPath) ? madrPath : madrPath.getParent();
         try {
-            RulesFileHandler rulesFileHandler = new RulesFileHandler(adrDirectory);
+            RulesFileHandler rulesFileHandler = new RulesFileHandler(adrDirectory, ruleNumbers);
             disabledRules.addAll(rulesFileHandler.getDisabledRules());
             if (Files.isRegularFile(madrPath)){
                 rules = new ArrayList<>(rules);
@@ -130,8 +132,8 @@ public class Main implements Callable<Integer> {
             }
         }
         catch (Exception e){
-            // The message quotes the file, and a line of its own could be a GitHub Actions workflow command
-            String message = String.valueOf(e.getMessage()).replaceAll("\\R", " ");
+            // The message quotes the file, which could contain a GitHub Actions workflow command: '::' at the start of a line, or '##[' anywhere
+            String message = String.valueOf(e.getMessage()).replaceAll("\\p{Cc}", " ").replace("##[", "## [");
             System.out.println(RED + "Error: unable to read rules file " + RulesFileHandler.RULES_FILE_NAME + " for " + userPath + ": " + message + RESET);
             System.exit(1);
         }

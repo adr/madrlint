@@ -33,19 +33,21 @@ public class RulesFileHandler {
     /**
      * Reads the rules file of an ADR directory. The file is optional.
      */
-    public RulesFileHandler(Path adrDirectory) throws IOException {
+    public RulesFileHandler(Path adrDirectory, Set<Integer> ruleNumbers) throws IOException {
         Path rulesFile = adrDirectory.resolve(RULES_FILE_NAME);
         if (!Files.exists(rulesFile)){
             return;
         }
-        Object document = new Yaml(new SafeConstructor(new LoaderOptions())).load(Files.readString(rulesFile));
+        LoaderOptions loaderOptions = new LoaderOptions();
+        loaderOptions.setAllowDuplicateKeys(false);
+        Object document = new Yaml(new SafeConstructor(loaderOptions)).load(Files.readString(rulesFile));
         Map<?, ?> rules = getSetting(getSettings(document, "rules"), "rules", Map.class, null);
-        rules.forEach((ruleId, settings) -> readRule(String.valueOf(ruleId), settings));
+        rules.forEach((ruleId, settings) -> readRule(String.valueOf(ruleId), settings, ruleNumbers));
     }
 
-    private void readRule(String ruleId, Object settings){
+    private void readRule(String ruleId, Object settings, Set<Integer> ruleNumbers){
         try {
-            if (ruleId.matches("MADR\\d{2}")){
+            if (ruleId.matches("MADR\\d{2}") && ruleNumbers.contains(Integer.parseInt(ruleId.substring(4)))){
                 if (!getSetting(getSettings(settings, "enable"), "enable", Boolean.class, null)){
                     disabledRules.add(Integer.parseInt(ruleId.substring(4)));
                 }
