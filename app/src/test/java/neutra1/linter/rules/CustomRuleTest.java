@@ -1,6 +1,7 @@
 package neutra1.linter.rules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -79,6 +80,7 @@ class CustomRuleTest {
 
             regex: {pattern: open TODO}                                                             | 10
             regex: {pattern: TODO}                                                                  | 11 14 15 24 28 38
+            regex: {pattern: TODO, scope: paragraph}                                                | 11 14 15 24 28 38
             regex: {pattern: TODO, section: CONTEXT}                                                | 11
             regex: {pattern: TODO, section: DECISION_OUTCOME}                                       | 24 28
             regex: {pattern: TODO, section: DECISION_OUTCOME, includeSubsections: true}             | 24 28 38
@@ -86,6 +88,8 @@ class CustomRuleTest {
             regex: {pattern: TODO, scope: heading}                                                  | 6
             regex: {pattern: Con, scope: heading, section: DECISION_OUTCOME, includeSubsections: true} | 36
             regex: {pattern: TODO$, scope: list}                                                    | 14 15
+            regex: {pattern: TODO, scope: list, section: CONSIDERED_OPTIONS}                        | 14 15
+            regex: {pattern: TODO, scope: list, section: DECISION_OUTCOME}                          | ''
             regex: {pattern: TODO, scope: link}                                                     | 24
             regex: {pattern: '^status: accepted$', scope: metadata}                                 | 2
             regex: {pattern: '---', scope: metadata}                                                | ''
@@ -107,6 +111,7 @@ class CustomRuleTest {
             regex: {pattern: hidden}                                     | ''
             regex: {pattern: open TODO}                                  | 6 9 12 17 30
             regex: {pattern: open TODO$, scope: list}                    | 17
+            regex: {pattern: MySQL, section: DECISION_OUTCOME}           | 26
             regex: {pattern: '^http://', scope: link}                    | 22
             regex: {pattern: '^http://', scope: link, section: DECISION_OUTCOME} | 22
             regex: {pattern: '^http://', scope: link, section: MORE_INFORMATION} | ''
@@ -166,11 +171,38 @@ class CustomRuleTest {
             '## **Storage <!-- TODO --> choice**'          | regex: {pattern: TODO, scope: heading}      | ''
             Open <!-- a --> TODO\\n===                      | regex: {pattern: Open TODO, scope: heading} | 1
             1. PostgreSQL\\n2. MySQL TODO\\n   * nested TODO | regex: {pattern: TODO, scope: list}         | 2 3
+            An open<!-- a --> TODO.                        | regex: {pattern: open TODO}                 | 1
+            An op<!-- a -->en TODO.                        | regex: {pattern: open TODO}                 | 1
+            One TODO and\\nanother TODO.                    | regex: {pattern: TODO}                      | 1
+            * PostgreSQL\\n\\n  Second paragraph TODO        | regex: {pattern: TODO, scope: list}         | 3
+            ![a](http://a.org)\\n![b][1]\\n<http://c.org>\\n\\n[1]: http://b.org | regex: {pattern: ^http, scope: link} | 1 2 3
+            See http://example.org for more.               | regex: {pattern: http, scope: link}         | ''
+            See http://example.org for more.               | regex: {pattern: http}                      | 1
+            An [open] question.                            | regex: {pattern: open, scope: link}         | ''
+            ---\\nstatus: accepted\\n\\ndate: today\\n---\\n    | regex: {pattern: '^(date.*)?$', scope: metadata} | 4
+            '## Considered Options\\n\\nA\\n\\n## Explored Options\\n\\nB' | count: {section: CONSIDERED_OPTIONS, unit: paragraph, most: 1} | ''
             """)
-    void readsTextThatParserRenders(String adr, String settings, String expectedLines) throws Exception {
+    void reportsLinesOfAdr(String adr, String settings, String expectedLines) throws Exception {
         Files.writeString(directory.resolve("adr.md"), adr.replace("\\n", "\n"));
 
         assertEquals(violationsAt(expectedLines), lintCustomRule(settings));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "CONTEXT, context",
+            "DECISION_DRIVERS, Decision Drivers",
+            "CONSIDERED_OPTIONS, considered alternatives",
+            "DECISION_OUTCOME, DECISION OUTCOME",
+            "CONSEQUENCES, Positive Consequences",
+            "CONFIRMATION, Confirmation",
+            "PROS_AND_CONS, Pros and Cons of the Options",
+            "MORE_INFORMATION, Information",
+    })
+    void findsSectionByTitle(String section, String title) throws Exception {
+        Files.writeString(directory.resolve("adr.md"), "## " + title + "\n\nTODO\n");
+
+        assertEquals(violationsAt("3"), lintCustomRule("regex: {pattern: TODO, section: " + section + "}"));
     }
 
     @Test
@@ -262,7 +294,9 @@ class CustomRuleTest {
                     message: the message
                     %s
                 """.formatted(settings));
-        return lint().lines().filter(line -> line.contains("[custom]")).collect(Collectors.joining("\n"));
+        String output = lint();
+        assertFalse(output.contains("Error: ") || output.contains("Exception: "), output);
+        return output.lines().filter(line -> line.contains("[custom]")).collect(Collectors.joining("\n"));
     }
 
     /**
