@@ -127,8 +127,8 @@ public class Main implements Callable<Integer> {
             disabledRules.addAll(rulesFileHandler.getDisabledRules());
         }
         catch (Exception e){
-            // The message quotes the file, and a line of its own could be a GitHub Actions workflow command
-            String message = String.valueOf(e.getMessage()).replaceAll("\\p{Cc}", " ");
+            // The message quotes the file, which could contain a GitHub Actions workflow command: '::' at the start of a line, or '##[' anywhere
+            String message = String.valueOf(e.getMessage()).replaceAll("\\p{Cc}", " ").replace("##[", "## [");
             System.out.println(RED + "Error: unable to read rules file " + RulesFileHandler.RULES_FILE_NAME + " for " + userPath + ": " + message + RESET);
             System.exit(1);
         }

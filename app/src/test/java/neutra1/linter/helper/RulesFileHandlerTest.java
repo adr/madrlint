@@ -133,12 +133,12 @@ class RulesFileHandlerTest {
 
     @Test
     void reportsInvalidRulesFileOnOneLine() throws Exception {
-        writeRulesFile("rules: {\"\\n::error::\\e[2Jinjected\": {enable: false}}");
+        writeRulesFile("rules: {\"\\n::error::\\e[2J##[error]injected\": {enable: false}}");
 
         Result result = run(ADR);
 
         assertEquals(1, result.exitCode());
-        assertTrue(result.output().contains("for " + ADR + ": Invalid rule ' ::error:: [2Jinjected'."), result.output());
+        assertTrue(result.output().contains("for " + ADR + ": Invalid rule ' ::error:: [2J## [error]injected'."), result.output());
         assertEquals(1, result.output().lines().count(), result.output());
     }
 
