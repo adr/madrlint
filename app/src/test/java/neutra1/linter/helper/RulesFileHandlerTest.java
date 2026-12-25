@@ -85,6 +85,15 @@ class RulesFileHandlerTest {
     }
 
     @Test
+    void disablesFileRuleAndDirectoryRuleTogether() throws Exception {
+        Files.writeString(directory.resolve("decisions/overview.png"), "");
+        writeRulesFile("rules: {MADR31: {enable: false}, MADR42: {enable: false}}");
+
+        assertEquals(List.of("MADR03"), lint(ADR));
+        assertEquals(List.of(), lint("decisions"));
+    }
+
+    @Test
     void runsNoCustomRuleForDirectory() throws Exception {
         writeRulesFile("rules: {no-todo: {message: m, regex: {pattern: TODO, scope: link}}}");
 
@@ -136,11 +145,14 @@ class RulesFileHandlerTest {
             "rules: {short: {message: m, count: {section: CONTEXT, unit: sentence, most: 1}}}",
             "rules: {short: {message: m, count: {section: CONTEXT, unit: paragraph}}}",
             "rules: {short: {message: m, count: {section: CONTEXT, unit: paragraph, most: -1}}}",
+            "rules: {short: {message: m, count: {section: CONTEXT, unit: paragraph, most: '1'}}}",
+            "rules: {short: {message: m, count: {section: CONTEXT, unit: paragraph, most: 1, level: error}}}",
+            "rules: {no-todo: {message: m, regex: {pattern: TODO, sections: CONTEXT}}}",
     })
     void rejectsInvalidRulesFile(String content) throws Exception {
         writeRulesFile(content);
 
-        assertThrows(IllegalArgumentException.class, () -> new RulesFileHandler(directory.resolve("decisions"), Set.of(31)));
+        assertThrows(IllegalArgumentException.class, () -> new RulesFileHandler(directory.resolve("decisions"), Set.of(3, 31)));
     }
 
     @Test
