@@ -14,6 +14,7 @@ import neutra1.linter.core.ASTTraverser;
 import neutra1.linter.core.Reporter;
 import neutra1.linter.helper.IgnoreFileHandler;
 import neutra1.linter.helper.LintContext;
+import neutra1.linter.helper.RulesFileHandler;
 import neutra1.linter.models.enums.OutputFormat;
 import neutra1.linter.rules.AbstractRule;
 import neutra1.linter.rules.IFileRule;
@@ -115,6 +116,18 @@ public class Main implements Callable<Integer> {
         }
         else {
             System.out.println(RED + "Error: Path " + userPath + " does not exist." + RESET);
+            System.exit(1);
+        }
+        Path madrPath = Paths.get(internalPath);
+        Path adrDirectory = Files.isDirectory(madrPath) ? madrPath : madrPath.getParent();
+        try {
+            RulesFileHandler rulesFileHandler = new RulesFileHandler(adrDirectory);
+            disabledRules.addAll(rulesFileHandler.getDisabledRules());
+        }
+        catch (Exception e){
+            // The message quotes the file, and a line of its own could be a GitHub Actions workflow command
+            String message = String.valueOf(e.getMessage()).replaceAll("\\R", " ");
+            System.out.println(RED + "Error: unable to read rules file " + RulesFileHandler.RULES_FILE_NAME + " for " + userPath + ": " + message + RESET);
             System.exit(1);
         }
         // astTraverser.getOutput().toString().lines().forEach(System.out::println);

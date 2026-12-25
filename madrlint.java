@@ -7,6 +7,7 @@
 //SOURCES app/src/main/java/neutra1/linter/core/Reporter.java
 //SOURCES app/src/main/java/neutra1/linter/helper/IgnoreFileHandler.java
 //SOURCES app/src/main/java/neutra1/linter/helper/LintContext.java
+//SOURCES app/src/main/java/neutra1/linter/helper/RulesFileHandler.java
 //SOURCES app/src/main/java/neutra1/linter/models/enums/DecisionOutcomeElements.java
 //SOURCES app/src/main/java/neutra1/linter/models/enums/LinkType.java
 //SOURCES app/src/main/java/neutra1/linter/models/enums/Section.java

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A `madrlint.yml` file in the ADR directory turns rules off for every ADR of that directory. [#48](https://github.com/adr/madrlint/pull/48)
 - `RULES.md` describes each rule with examples of violations and their fixes. [#44](https://github.com/adr/madrlint/pull/44)
 
 ### Fixed

@@ -61,6 +61,19 @@ Working with this repository locally requires Java 17 or newer (to run Gradle, w
                                if left unspecified. Relevant for root relative resources validity check.
 ```
 
+### Rules file
+
+A file called `madrlint.yml` in the ADR directory turns rules off for every ADR of that directory:
+
+```yaml
+rules:
+  MADR31:
+    enable: false
+```
+
+madrlint reads the file for the directory and for each ADR in it.
+`--no-warn` turns off further rules.
+
 ### Exit codes
 
 `0` if no violations were found, `1` if violations were found or the input could not be read, `2` on invalid command-line usage.

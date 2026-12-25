@@ -7,7 +7,8 @@ examples. The examples show only the parts of a MADR that matter for the rule.
 Violations are reported with a rule ID such as `MADR01a`: the rule number,
 optionally followed by a letter identifying the specific check within that rule.
 To disable a rule, pass its ID or number to `-n`/`--no-warn` (e.g., `-n MADR01`
-or `-n 1` disables all `MADR01` checks).
+or `-n 1` disables all `MADR01` checks), or turn it off in the
+[rules file](README.md#rules-file) of the ADR directory.
 
 Rules with ID `MADR4x` are directory-level rules; they are checked when an ADR
 directory is given as argument. All other rules are file-level rules; they are
@@ -565,6 +566,8 @@ decisions/
 
 To keep the file in place, list its name in a file called `.madrlintignore` in
 the working directory.
+
+The [rules file](README.md#rules-file) `madrlint.yml` is not reported.
 
 Rationale: The directory listing serves as overview of all decisions.
 
