@@ -65,32 +65,43 @@ public class RulesFileHandler {
     }
 
     private void readCustomRule(String ruleName, Map<?, ?> settings){
-        if (!getSetting(settings, "enable", Boolean.class, true)){
-            return;
-        }
+        boolean enable = getSetting(settings, "enable", Boolean.class, true);
         String message = getSetting(settings, "message", String.class, null);
-        if (message.lines().count() != 1){
-            throw new IllegalArgumentException("Expected 'message' with one line.");
+        // Neither a control character nor '##[', which could start a GitHub Actions workflow command
+        if (!message.matches("\\P{Cc}+") || message.contains("##[")){
+            throw new IllegalArgumentException("Expected 'message' with one line of plain text.");
         }
         if (settings.containsKey("count") == settings.containsKey("regex")){
             throw new IllegalArgumentException("Expected either 'count' or 'regex'.");
         }
-        if (settings.containsKey("count")){
-            Map<?, ?> count = getSettings(settings.get("count"), "section", "includeSubsections", "unit", "most");
-            CountUnit unit = CountUnit.fromLabel(getSetting(count, "unit", String.class, null));
-            int most = getSetting(count, "most", Integer.class, null);
-            if (most < 0){
-                throw new IllegalArgumentException("Expected 'most' with a value of 0 or more.");
-            }
-            customRules.add(new CountRule(ruleName, message, getSections(count.get("section")), getSetting(count, "includeSubsections", Boolean.class, false), unit, most));
+        CustomRule customRule = settings.containsKey("count") ? readCountRule(ruleName, message, settings.get("count")) : readRegexRule(ruleName, message, settings.get("regex"));
+        if (enable){
+            customRules.add(customRule);
         }
-        else {
-            Map<?, ?> regex = getSettings(settings.get("regex"), "section", "includeSubsections", "scope", "pattern");
-            RegexScope scope = RegexScope.fromLabel(getSetting(regex, "scope", String.class, RegexScope.PARAGRAPH.toString()));
-            Pattern pattern = Pattern.compile(getSetting(regex, "pattern", String.class, null));
-            List<Section> sections = regex.containsKey("section") ? getSections(regex.get("section")) : List.of();
-            customRules.add(new RegexRule(ruleName, message, sections, getSetting(regex, "includeSubsections", Boolean.class, false), scope, pattern));
+    }
+
+    private CountRule readCountRule(String ruleName, String message, Object settings){
+        Map<?, ?> count = getSettings(settings, "section", "includeSubsections", "unit", "most");
+        CountUnit unit = CountUnit.fromLabel(getSetting(count, "unit", String.class, null));
+        int most = getSetting(count, "most", Integer.class, null);
+        if (most < 0){
+            throw new IllegalArgumentException("Expected 'most' with a value of 0 or more.");
         }
+        return new CountRule(ruleName, message, getSections(count.get("section")), getSetting(count, "includeSubsections", Boolean.class, false), unit, most);
+    }
+
+    private RegexRule readRegexRule(String ruleName, String message, Object settings){
+        Map<?, ?> regex = getSettings(settings, "section", "includeSubsections", "scope", "pattern");
+        RegexScope scope = RegexScope.fromLabel(getSetting(regex, "scope", String.class, RegexScope.PARAGRAPH.toString()));
+        Pattern pattern = Pattern.compile(getSetting(regex, "pattern", String.class, null));
+        if (scope == RegexScope.METADATA && regex.containsKey("section")){
+            throw new IllegalArgumentException("Expected no 'section' with the scope " + scope + ".");
+        }
+        if (regex.containsKey("includeSubsections") && !regex.containsKey("section")){
+            throw new IllegalArgumentException("Expected 'includeSubsections' with a 'section'.");
+        }
+        List<Section> sections = regex.containsKey("section") ? getSections(regex.get("section")) : List.of();
+        return new RegexRule(ruleName, message, sections, getSetting(regex, "includeSubsections", Boolean.class, false), scope, pattern);
     }
 
     private List<Section> getSections(Object setting){

@@ -6,11 +6,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.vladsch.flexmark.ast.Paragraph;
+import com.vladsch.flexmark.ast.Reference;
 import com.vladsch.flexmark.util.ast.Node;
 
 import neutra1.linter.models.enums.RegexScope;
 import neutra1.linter.models.enums.Section;
 import neutra1.linter.models.records.BulletListItemInfo;
+import neutra1.linter.models.records.LinkInfo;
 import neutra1.linter.models.records.MetadataInfo;
 import neutra1.linter.rules.CustomRule;
 import neutra1.linter.rules.IFileRule;
@@ -19,6 +21,8 @@ public class RegexRule extends CustomRule implements IFileRule {
 
     private final RegexScope scope;
     private final Pattern pattern;
+
+    private static final Pattern HTML_COMMENT = Pattern.compile("<!--.*?-->", Pattern.DOTALL);
 
     public RegexRule(String ruleName, String message, List<Section> sections, boolean includeSubsections, RegexScope scope, Pattern pattern){
         super(ruleName, message, sections, includeSubsections);
@@ -32,12 +36,21 @@ public class RegexRule extends CustomRule implements IFileRule {
             if (!sections.isEmpty() && !isInsideSections(entry.startLineNumber())){
                 continue;
             }
-            // A line break is read as a space, so a pattern also matches text that wraps
-            String text = entry.text().replace("\r", "").stripTrailing();
-            Matcher matcher = pattern.matcher(text.replace("\n", " "));
+            // The lines are joined without their indentation and quote markers, so a pattern also matches text that wraps
+            StringBuilder text = new StringBuilder();
+            List<Integer> lineStarts = new ArrayList<>();
+            for (String line : entry.text().split("\\R")){
+                String content = lineStarts.isEmpty() ? line.stripTrailing() : line.replaceFirst("^[\\s>]+", "").stripTrailing();
+                if (!text.isEmpty() && !content.isEmpty()){
+                    text.append(" ");
+                }
+                lineStarts.add(text.length());
+                text.append(content);
+            }
+            Matcher matcher = pattern.matcher(text);
             if (matcher.find()){
-                long offset = text.substring(0, matcher.start()).chars().filter(character -> character == '\n').count();
-                report(entry.startLineNumber() + (int) offset);
+                long matchedLine = lineStarts.stream().filter(lineStart -> lineStart <= matcher.start()).count();
+                report(entry.startLineNumber() + (int) matchedLine - 1);
             }
         }
     }
@@ -61,12 +74,12 @@ public class RegexRule extends CustomRule implements IFileRule {
             return getListEntries();
         }
         else if (scope == RegexScope.LINK){
-            return traverser.getLinkInfoList().stream().map(linkInfo -> new Entry(linkInfo.url(), linkInfo.startLineNumber())).toList();
+            return getLinkEntries();
         }
         else if (scope == RegexScope.METADATA){
             return getMetadataEntries();
         }
-        return traverser.getParagraphInfoList().stream().map(paragraphInfo -> new Entry(paragraphInfo.text(), paragraphInfo.startLineNumber())).toList();
+        return traverser.getParagraphInfoList().stream().map(paragraphInfo -> new Entry(removeHtmlComments(paragraphInfo.text()), paragraphInfo.startLineNumber())).toList();
     }
 
     private List<Entry> getListEntries(){
@@ -74,8 +87,21 @@ public class RegexRule extends CustomRule implements IFileRule {
         for (BulletListItemInfo bulletListInfo : traverser.getBulletListInfoList()){
             for (Node child : bulletListInfo.item().getChildren()){
                 if (child instanceof Paragraph){
-                    entries.add(new Entry(child.getChars().toString(), child.getStartLineNumber() + 1));
+                    entries.add(new Entry(removeHtmlComments(child.getChars().toString()), child.getStartLineNumber() + 1));
                 }
+            }
+        }
+        return entries;
+    }
+
+    private List<Entry> getLinkEntries(){
+        List<Entry> entries = new ArrayList<>();
+        for (LinkInfo linkInfo : traverser.getLinkInfoList()){
+            entries.add(new Entry(linkInfo.url(), linkInfo.startLineNumber()));
+        }
+        for (Node node : traverser.getDocument().getDescendants()){
+            if (node instanceof Reference reference){
+                entries.add(new Entry(reference.getUrl().toString(), reference.getStartLineNumber() + 1));
             }
         }
         return entries;
@@ -92,6 +118,11 @@ public class RegexRule extends CustomRule implements IFileRule {
             }
         }
         return entries;
+    }
+
+    // The line breaks stay, because they give the line of a match
+    private String removeHtmlComments(String text){
+        return HTML_COMMENT.matcher(text).replaceAll(comment -> comment.group().replaceAll(".", ""));
     }
 
     private record Entry(String text, int startLineNumber){}

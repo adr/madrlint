@@ -75,6 +75,7 @@ class CustomRuleTest {
             count: {section: CONSIDERED_OPTIONS, unit: fencedCodeBlock, most: 0}                    | 18
             count: {section: [CONSIDERED_OPTIONS, DECISION_OUTCOME], unit: fencedCodeBlock, most: 0} | 18 32
             count: {section: MORE_INFORMATION, unit: paragraph, most: 0}                            | ''
+            count: {section: [DECISION_OUTCOME, CONSEQUENCES], unit: paragraph, most: 0, includeSubsections: true} | 24 26 30 38
 
             regex: {pattern: open TODO}                                                             | 10
             regex: {pattern: TODO}                                                                  | 11 14 15 24 28 38
@@ -98,6 +99,46 @@ class CustomRuleTest {
                 """.formatted(settings));
 
         assertEquals(violationsAt(expectedLines), lint());
+    }
+
+    @ParameterizedTest(name = "{0} -> {1}")
+    @CsvSource(delimiter = '|', textBlock = """
+            count: {section: DECISION_OUTCOME, unit: paragraph, most: 1} | ''
+            regex: {pattern: hidden}                                     | ''
+            regex: {pattern: open TODO}                                  | 6 9 14
+            regex: {pattern: open TODO$, scope: list}                    | 14
+            regex: {pattern: '^http://', scope: link}                    | 25
+            """)
+    void readsMarkdownAsRendered(String settings, String expectedLines) throws Exception {
+        Files.writeString(directory.resolve("adr.md"), """
+                # Use PostgreSQL
+
+                ## Context and Problem Statement
+
+                Visible text. <!-- hidden
+                TODO --> Later an open\s\s
+                TODO.
+
+                > A quote with an open
+                > TODO.
+
+                ## Considered Options
+
+                * PostgreSQL with an open
+                  TODO <!-- hidden -->
+
+                ## Decision Outcome
+
+                Chosen option: "PostgreSQL", because of [the ticket][1].
+
+                | Option | Choice |
+                | ------ | ------ |
+                | MySQL  | no     |
+
+                [1]: http://example.org
+                """);
+
+        reportsLines(settings, expectedLines);
     }
 
     @ParameterizedTest
