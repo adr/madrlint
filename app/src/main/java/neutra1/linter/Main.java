@@ -132,8 +132,10 @@ public class Main implements Callable<Integer> {
             }
         }
         catch (Exception e){
+            // The message of an IOException can be a bare path or 'Input length = 1', so its type states the cause
+            String cause = (e instanceof IOException) ? e.toString() : String.valueOf(e.getMessage());
             // The message quotes the file, which could contain a GitHub Actions workflow command: '::' at the start of a line, or '##[' anywhere
-            String message = String.valueOf(e.getMessage()).replaceAll("\\p{Cc}", " ").replace("##[", "## [");
+            String message = cause.replaceAll("\\p{Cc}", " ").replace("##[", "## [");
             System.out.println(RED + "Error: unable to read rules file " + RulesFileHandler.RULES_FILE_NAME + " for " + userPath + ": " + message + RESET);
             System.exit(1);
         }

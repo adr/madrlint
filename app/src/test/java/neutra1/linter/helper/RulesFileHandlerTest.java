@@ -185,6 +185,28 @@ class RulesFileHandlerTest {
         assertEquals(1, result.output().lines().count(), result.output());
     }
 
+    @Test
+    void reportsUnreadableRulesFile() throws Exception {
+        Files.write(directory.resolve("decisions/madrlint.yml"), new byte[]{(byte) 0xFF});
+
+        Result result = run(ADR);
+
+        assertEquals(1, result.exitCode());
+        assertTrue(result.output().contains("for " + ADR + ": java.nio.charset.MalformedInputException: Input length = 1"), result.output());
+        assertEquals(1, result.output().lines().count(), result.output());
+    }
+
+    @Test
+    void reportsInvalidYaml() throws Exception {
+        writeRulesFile("rules: [");
+
+        Result result = run(ADR);
+
+        assertEquals(1, result.exitCode());
+        assertTrue(result.output().contains("for " + ADR + ": while parsing"), result.output());
+        assertEquals(1, result.output().lines().count(), result.output());
+    }
+
     private void writeRulesFile(String content) throws Exception {
         Files.writeString(directory.resolve("decisions/madrlint.yml"), content);
     }
