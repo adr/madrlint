@@ -22,21 +22,23 @@ public class RulesFileHandler {
     /**
      * Reads the rules file of an ADR directory. The file is optional.
      */
-    public RulesFileHandler(Path adrDirectory) throws IOException {
+    public RulesFileHandler(Path adrDirectory, Set<Integer> ruleNumbers) throws IOException {
         Path rulesFile = adrDirectory.resolve(RULES_FILE_NAME);
         if (!Files.exists(rulesFile)){
             return;
         }
-        Object document = new Yaml(new SafeConstructor(new LoaderOptions())).load(Files.readString(rulesFile));
+        LoaderOptions loaderOptions = new LoaderOptions();
+        loaderOptions.setAllowDuplicateKeys(false);
+        Object document = new Yaml(new SafeConstructor(loaderOptions)).load(Files.readString(rulesFile));
         Object rules = getOnlyValue(document, "rules");
         if (!(rules instanceof Map<?, ?> ruleMap)){
             throw new IllegalArgumentException("Expected the key 'rules' with a map of rules.");
         }
-        ruleMap.forEach((ruleId, settings) -> readRule(String.valueOf(ruleId), settings));
+        ruleMap.forEach((ruleId, settings) -> readRule(String.valueOf(ruleId), settings, ruleNumbers));
     }
 
-    private void readRule(String ruleId, Object settings){
-        if (!ruleId.matches("MADR\\d{2}")){
+    private void readRule(String ruleId, Object settings, Set<Integer> ruleNumbers){
+        if (!ruleId.matches("MADR\\d{2}") || !ruleNumbers.contains(Integer.parseInt(ruleId.substring(4)))){
             throw new IllegalArgumentException("Invalid rule '" + ruleId + "'. Expected a rule ID (e.g. MADR01).");
         }
         if (!(getOnlyValue(settings, "enable") instanceof Boolean enable)){

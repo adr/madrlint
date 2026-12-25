@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -105,24 +106,39 @@ class RulesFileHandlerTest {
     void rejectsInvalidRulesFile(String content) throws Exception {
         writeRulesFile(content);
 
-        assertThrows(IllegalArgumentException.class, () -> new RulesFileHandler(directory.resolve("decisions")));
+        assertThrows(IllegalArgumentException.class, () -> new RulesFileHandler(directory.resolve("decisions"), Set.of(31)));
     }
 
     @Test
-    void rejectsInvalidYaml() throws Exception {
-        writeRulesFile("rules: [");
-
-        assertThrows(YAMLException.class, () -> new RulesFileHandler(directory.resolve("decisions")));
-    }
-
-    @Test
-    void reportsInvalidRulesFileOnOneLine() throws Exception {
-        writeRulesFile("rules: {\"\\n::error::injected\": {enable: false}}");
+    void rejectsUnknownRule() throws Exception {
+        writeRulesFile("rules: {MADR99: {enable: false}}");
 
         Result result = run(ADR);
 
         assertEquals(1, result.exitCode());
-        assertTrue(result.output().contains("for " + ADR + ": Invalid rule ' ::error::injected'."), result.output());
+        assertTrue(result.output().contains("Invalid rule 'MADR99'"), result.output());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "rules: [",
+            "rules: {MADR31: {enable: false}}\nrules: {MADR42: {enable: false}}",
+            "rules:\n  MADR31: {enable: false}\n  MADR31: {enable: true}",
+    })
+    void rejectsInvalidYaml(String content) throws Exception {
+        writeRulesFile(content);
+
+        assertThrows(YAMLException.class, () -> new RulesFileHandler(directory.resolve("decisions"), Set.of(31)));
+    }
+
+    @Test
+    void reportsInvalidRulesFileOnOneLine() throws Exception {
+        writeRulesFile("rules: {\"\\n::error::\\e[2Jinjected\": {enable: false}}");
+
+        Result result = run(ADR);
+
+        assertEquals(1, result.exitCode());
+        assertTrue(result.output().contains("for " + ADR + ": Invalid rule ' ::error:: [2Jinjected'."), result.output());
         assertEquals(1, result.output().lines().count(), result.output());
     }
 
