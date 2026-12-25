@@ -8,11 +8,13 @@
 //SOURCES app/src/main/java/neutra1/linter/helper/IgnoreFileHandler.java
 //SOURCES app/src/main/java/neutra1/linter/helper/LintContext.java
 //SOURCES app/src/main/java/neutra1/linter/helper/RulesFileHandler.java
+//SOURCES app/src/main/java/neutra1/linter/models/enums/CountUnit.java
 //SOURCES app/src/main/java/neutra1/linter/models/enums/DecisionOutcomeElements.java
 //SOURCES app/src/main/java/neutra1/linter/models/enums/LinkType.java
 //SOURCES app/src/main/java/neutra1/linter/models/enums/Section.java
 //SOURCES app/src/main/java/neutra1/linter/models/enums/SectionRequirement.java
 //SOURCES app/src/main/java/neutra1/linter/models/enums/OutputFormat.java
+//SOURCES app/src/main/java/neutra1/linter/models/enums/RegexScope.java
 //SOURCES app/src/main/java/neutra1/linter/models/enums/ResourceType.java
 //SOURCES app/src/main/java/neutra1/linter/models/records/BulletListItemInfo.java
 //SOURCES app/src/main/java/neutra1/linter/models/records/HeadingInfo.java
@@ -21,6 +23,7 @@
 //SOURCES app/src/main/java/neutra1/linter/models/records/ParagraphInfo.java
 //SOURCES app/src/main/java/neutra1/linter/models/records/Violation.java
 //SOURCES app/src/main/java/neutra1/linter/rules/AbstractRule.java
+//SOURCES app/src/main/java/neutra1/linter/rules/CustomRule.java
 //SOURCES app/src/main/java/neutra1/linter/rules/HeadingRule.java
 //SOURCES app/src/main/java/neutra1/linter/rules/IDirectoryRule.java
 //SOURCES app/src/main/java/neutra1/linter/rules/IFileRule.java
@@ -32,6 +35,8 @@
 //SOURCES app/src/main/java/neutra1/linter/rules/impl/directory/Rule42.java
 //SOURCES app/src/main/java/neutra1/linter/rules/impl/directory/Rule43.java
 //SOURCES app/src/main/java/neutra1/linter/rules/impl/directory/Rule44.java
+//SOURCES app/src/main/java/neutra1/linter/rules/impl/file/CountRule.java
+//SOURCES app/src/main/java/neutra1/linter/rules/impl/file/RegexRule.java
 //SOURCES app/src/main/java/neutra1/linter/rules/impl/file/Rule01.java
 //SOURCES app/src/main/java/neutra1/linter/rules/impl/file/Rule02.java
 //SOURCES app/src/main/java/neutra1/linter/rules/impl/file/Rule03.java

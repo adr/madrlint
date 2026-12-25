@@ -3,21 +3,32 @@ package neutra1.linter.helper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 
 import lombok.Getter;
+import neutra1.linter.models.enums.CountUnit;
+import neutra1.linter.models.enums.RegexScope;
+import neutra1.linter.models.enums.Section;
+import neutra1.linter.rules.CustomRule;
+import neutra1.linter.rules.impl.file.CountRule;
+import neutra1.linter.rules.impl.file.RegexRule;
 
 @Getter
 public class RulesFileHandler {
 
     public static final String RULES_FILE_NAME = "madrlint.yml";
     private final Set<Integer> disabledRules = new HashSet<>();
+    private final List<CustomRule> customRules = new ArrayList<>();
 
     /**
      * Reads the rules file of an ADR directory. The file is optional.
@@ -28,29 +39,82 @@ public class RulesFileHandler {
             return;
         }
         Object document = new Yaml(new SafeConstructor(new LoaderOptions())).load(Files.readString(rulesFile));
-        Object rules = getOnlyValue(document, "rules");
-        if (!(rules instanceof Map<?, ?> ruleMap)){
-            throw new IllegalArgumentException("Expected the key 'rules' with a map of rules.");
-        }
-        ruleMap.forEach((ruleId, settings) -> readRule(String.valueOf(ruleId), settings));
+        Map<?, ?> rules = getSetting(getSettings(document, "rules"), "rules", Map.class, null);
+        rules.forEach((ruleId, settings) -> readRule(String.valueOf(ruleId), settings));
     }
 
     private void readRule(String ruleId, Object settings){
-        if (!ruleId.matches("MADR\\d{2}")){
-            throw new IllegalArgumentException("Invalid rule '" + ruleId + "'. Expected a rule ID (e.g. MADR01).");
+        try {
+            if (ruleId.matches("MADR\\d{2}")){
+                if (!getSetting(getSettings(settings, "enable"), "enable", Boolean.class, null)){
+                    disabledRules.add(Integer.parseInt(ruleId.substring(4)));
+                }
+            }
+            else if (ruleId.matches("[a-z][a-z0-9-]*")){
+                readCustomRule(ruleId, getSettings(settings, "enable", "message", "count", "regex"));
+            }
+            else {
+                throw new IllegalArgumentException("Expected a rule ID (e.g. MADR01) or the name of a custom rule (e.g. no-todo).");
+            }
         }
-        if (!(getOnlyValue(settings, "enable") instanceof Boolean enable)){
-            throw new IllegalArgumentException("Invalid rule '" + ruleId + "'. Expected 'enable: true' or 'enable: false'.");
-        }
-        if (!enable){
-            disabledRules.add(Integer.parseInt(ruleId.substring(4)));
+        catch (IllegalArgumentException e){
+            throw new IllegalArgumentException("Invalid rule '" + ruleId + "'. " + e.getMessage(), e);
         }
     }
 
-    private Object getOnlyValue(Object map, String key){
-        if (map instanceof Map<?, ?> values && values.keySet().equals(Set.of(key))){
-            return values.get(key);
+    private void readCustomRule(String ruleName, Map<?, ?> settings){
+        if (!getSetting(settings, "enable", Boolean.class, true)){
+            return;
         }
-        return null;
+        String message = getSetting(settings, "message", String.class, null);
+        if (message.lines().count() != 1){
+            throw new IllegalArgumentException("Expected 'message' with one line.");
+        }
+        if (settings.containsKey("count") == settings.containsKey("regex")){
+            throw new IllegalArgumentException("Expected either 'count' or 'regex'.");
+        }
+        if (settings.containsKey("count")){
+            Map<?, ?> count = getSettings(settings.get("count"), "section", "includeSubsections", "unit", "most");
+            CountUnit unit = CountUnit.fromLabel(getSetting(count, "unit", String.class, null));
+            int most = getSetting(count, "most", Integer.class, null);
+            if (most < 0){
+                throw new IllegalArgumentException("Expected 'most' with a value of 0 or more.");
+            }
+            customRules.add(new CountRule(ruleName, message, getSections(count.get("section")), getSetting(count, "includeSubsections", Boolean.class, false), unit, most));
+        }
+        else {
+            Map<?, ?> regex = getSettings(settings.get("regex"), "section", "includeSubsections", "scope", "pattern");
+            RegexScope scope = RegexScope.fromLabel(getSetting(regex, "scope", String.class, RegexScope.PARAGRAPH.toString()));
+            Pattern pattern = Pattern.compile(getSetting(regex, "pattern", String.class, null));
+            List<Section> sections = regex.containsKey("section") ? getSections(regex.get("section")) : List.of();
+            customRules.add(new RegexRule(ruleName, message, sections, getSetting(regex, "includeSubsections", Boolean.class, false), scope, pattern));
+        }
+    }
+
+    private List<Section> getSections(Object setting){
+        List<?> names = (setting instanceof List<?> list) ? list : Arrays.asList(setting);
+        List<Section> sections = Arrays.stream(Section.values()).filter(section -> names.contains(section.name())).toList();
+        if (names.isEmpty() || sections.size() != names.size()){
+            throw new IllegalArgumentException("Expected 'section' with one or more of: " + Arrays.toString(Section.values()) + ".");
+        }
+        return sections;
+    }
+
+    private Map<?, ?> getSettings(Object value, String... permittedKeys){
+        if (value instanceof Map<?, ?> settings && Arrays.asList(permittedKeys).containsAll(settings.keySet())){
+            return settings;
+        }
+        throw new IllegalArgumentException("Expected a map with no other key than: " + String.join(", ", permittedKeys) + ".");
+    }
+
+    /**
+     * Returns the value of a key, or the default value if the key is missing. A key without default value is mandatory.
+     */
+    private <T> T getSetting(Map<?, ?> settings, String key, Class<T> type, T defaultValue){
+        Object value = settings.containsKey(key) ? settings.get(key) : defaultValue;
+        if (!type.isInstance(value)){
+            throw new IllegalArgumentException("Expected '" + key + "' with a value of type " + type.getSimpleName() + ".");
+        }
+        return type.cast(value);
     }
 }

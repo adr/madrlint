@@ -63,16 +63,47 @@ Working with this repository locally requires Java 17 or newer (to run Gradle, w
 
 ### Rules file
 
-A file called `madrlint.yml` in the ADR directory turns rules off for every ADR of that directory:
+A file called `madrlint.yml` in the ADR directory turns rules off and adds custom rules for every ADR of that directory:
 
 ```yaml
 rules:
   MADR31:
     enable: false
+
+  decision-in-one-paragraph:
+    message: "the decision takes one paragraph"
+    count:
+      section: DECISION_OUTCOME
+      unit: paragraph
+      most: 1
+
+  no-todo:
+    message: "an accepted ADR has no open TODO"
+    regex:
+      pattern: '\bTODO\b'
 ```
 
 madrlint reads the file for the directory and for each ADR in it.
 `--no-warn` turns off further rules.
+
+A custom rule has a name in lowercase, a `message`, and either `count` or `regex`.
+Its violations are reported under its name, and `enable: false` turns it off.
+
+`count` reports each paragraph or code block past the largest number that a section may contain:
+
+- `section`: The section, or a list of sections.
+- `unit`: `paragraph` or `fencedCodeBlock`. The paragraphs of a list or of a quote are not counted.
+- `most`: The largest number, `0` or more.
+
+`regex` reports each entry of the ADR that a [Java regular expression](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/regex/Pattern.html) matches:
+
+- `pattern`: The regular expression. A line break inside an entry is read as a space.
+- `scope`: The entries to read, `paragraph` by default. The other values are `heading`, `list` for the bullet list items,
+  `link` for the URLs, and `metadata` for the lines of the front matter.
+- `section`: The section, or a list of sections. Without it, the rule reads the whole ADR.
+
+A section is one of `CONTEXT`, `DECISION_DRIVERS`, `CONSIDERED_OPTIONS`, `DECISION_OUTCOME`, `CONSEQUENCES`, `CONFIRMATION`, `PROS_AND_CONS` and `MORE_INFORMATION`.
+It ends at the next heading. With `includeSubsections: true`, it also contains its subsections.
 
 ### Exit codes
 

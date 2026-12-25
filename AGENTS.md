@@ -15,6 +15,7 @@ Notes for coding agents working on madrlint. User-facing documentation is in [RE
 - Entry point: `app/src/main/java/neutra1/linter/Main.java` (picocli; exit code `1` when violations are found).
 - Rules: `rules/impl/file/RuleNN.java` (`IFileRule`, one MADR file) and `rules/impl/directory/RuleNN.java` (`IDirectoryRule`, an ADR directory).
   A new rule must be registered in the list in `Main.call()`.
+- Custom rules: `rules/impl/file/CountRule.java` and `RegexRule.java`, which `RulesFileHandler` creates from the rules file of the ADR directory.
 - Violations go to the `Reporter` singleton.
 
 ## Keep in sync

@@ -8,7 +8,8 @@ Violations are reported with a rule ID such as `MADR01a`: the rule number,
 optionally followed by a letter identifying the specific check within that rule.
 To disable a rule, pass its ID or number to `-n`/`--no-warn` (e.g., `-n MADR01`
 or `-n 1` disables all `MADR01` checks), or turn it off in the
-[rules file](README.md#rules-file) of the ADR directory.
+[rules file](README.md#rules-file) of the ADR directory. That file can also add
+custom rules, whose violations are reported with the name of the rule instead.
 
 Rules with ID `MADR4x` are directory-level rules; they are checked when an ADR
 directory is given as argument. All other rules are file-level rules; they are

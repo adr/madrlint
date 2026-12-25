@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -123,6 +124,10 @@ public class Main implements Callable<Integer> {
         try {
             RulesFileHandler rulesFileHandler = new RulesFileHandler(adrDirectory);
             disabledRules.addAll(rulesFileHandler.getDisabledRules());
+            if (Files.isRegularFile(madrPath)){
+                rules = new ArrayList<>(rules);
+                rules.addAll(rulesFileHandler.getCustomRules());
+            }
         }
         catch (Exception e){
             // The message quotes the file, and a line of its own could be a GitHub Actions workflow command
