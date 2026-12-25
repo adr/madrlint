@@ -1,5 +1,7 @@
 package neutra1.linter.models.enums;
 
+import java.util.Arrays;
+
 public enum RegexScope {
     PARAGRAPH("paragraph"),
     HEADING("heading"),
@@ -24,6 +26,6 @@ public enum RegexScope {
                 return scope;
             }
         }
-        throw new IllegalArgumentException("Expected 'scope' with one of: " + PARAGRAPH + ", " + HEADING + ", " + LIST + ", " + LINK + ", " + METADATA + ".");
+        throw new IllegalArgumentException("Expected 'scope' with one of: " + Arrays.toString(values()) + ".");
     }
 }

@@ -1,5 +1,7 @@
 package neutra1.linter.models.enums;
 
+import java.util.Arrays;
+
 public enum CountUnit {
     PARAGRAPH("paragraph"),
     FENCED_CODE_BLOCK("fencedCodeBlock");
@@ -21,6 +23,6 @@ public enum CountUnit {
                 return unit;
             }
         }
-        throw new IllegalArgumentException("Expected 'unit' with one of: " + PARAGRAPH + ", " + FENCED_CODE_BLOCK + ".");
+        throw new IllegalArgumentException("Expected 'unit' with one of: " + Arrays.toString(values()) + ".");
     }
 }
