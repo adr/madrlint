@@ -6,6 +6,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.vladsch.flexmark.ast.Paragraph;
+import com.vladsch.flexmark.ast.RefNode;
 import com.vladsch.flexmark.ast.Reference;
 import com.vladsch.flexmark.util.ast.Node;
 
@@ -22,7 +23,8 @@ public class RegexRule extends CustomRule implements IFileRule {
     private final RegexScope scope;
     private final Pattern pattern;
 
-    private static final Pattern HTML_COMMENT = Pattern.compile("<!--.*?-->", Pattern.DOTALL);
+    private static final Pattern HTML_COMMENT = Pattern.compile("(?<=\\s)<!--.*?-->[ \\t]*|<!--.*?-->", Pattern.DOTALL);
+    private static final String HARD_LINE_BREAK = "(?<!\\\\)\\\\(?=\\R)";
 
     public RegexRule(String ruleName, String message, List<Section> sections, boolean includeSubsections, RegexScope scope, Pattern pattern){
         super(ruleName, message, sections, includeSubsections);
@@ -79,7 +81,7 @@ public class RegexRule extends CustomRule implements IFileRule {
         else if (scope == RegexScope.METADATA){
             return getMetadataEntries();
         }
-        return traverser.getParagraphInfoList().stream().map(paragraphInfo -> new Entry(removeHtmlComments(paragraphInfo.text()), paragraphInfo.startLineNumber())).toList();
+        return traverser.getParagraphInfoList().stream().map(paragraphInfo -> new Entry(removeHiddenText(paragraphInfo.text()), paragraphInfo.startLineNumber())).toList();
     }
 
     private List<Entry> getListEntries(){
@@ -87,7 +89,7 @@ public class RegexRule extends CustomRule implements IFileRule {
         for (BulletListItemInfo bulletListInfo : traverser.getBulletListInfoList()){
             for (Node child : bulletListInfo.item().getChildren()){
                 if (child instanceof Paragraph){
-                    entries.add(new Entry(removeHtmlComments(child.getChars().toString()), child.getStartLineNumber() + 1));
+                    entries.add(new Entry(removeHiddenText(child.getChars().toString()), child.getStartLineNumber() + 1));
                 }
             }
         }
@@ -100,8 +102,11 @@ public class RegexRule extends CustomRule implements IFileRule {
             entries.add(new Entry(linkInfo.url(), linkInfo.startLineNumber()));
         }
         for (Node node : traverser.getDocument().getDescendants()){
-            if (node instanceof Reference reference){
-                entries.add(new Entry(reference.getUrl().toString(), reference.getStartLineNumber() + 1));
+            if (node instanceof RefNode refNode){
+                Reference reference = refNode.getReferenceNode(refNode.getDocument());
+                if (reference != null){
+                    entries.add(new Entry(reference.getUrl().toString(), refNode.getStartLineNumber() + 1));
+                }
             }
         }
         return entries;
@@ -121,8 +126,9 @@ public class RegexRule extends CustomRule implements IFileRule {
     }
 
     // The line breaks stay, because they give the line of a match
-    private String removeHtmlComments(String text){
-        return HTML_COMMENT.matcher(text).replaceAll(comment -> comment.group().replaceAll(".", ""));
+    private String removeHiddenText(String text){
+        String visibleText = HTML_COMMENT.matcher(text).replaceAll(comment -> comment.group().replaceAll(".", ""));
+        return visibleText.replaceAll(HARD_LINE_BREAK, "");
     }
 
     private record Entry(String text, int startLineNumber){}

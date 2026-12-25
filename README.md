@@ -97,13 +97,14 @@ Its violations are reported under its name, and `enable: false` turns it off.
 
 `regex` reports each entry of the ADR that a [Java regular expression](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/regex/Pattern.html) matches:
 
-- `pattern`: The regular expression. A line break inside an entry is read as a space, and HTML comments are ignored.
+- `pattern`: The regular expression. A line break inside an entry is read as a space, and HTML blocks and comments are ignored.
 - `scope`: The entries to read. The default is `paragraph`, which includes tables, lists and quotes.
-  The other values are `heading`, `list` for the bullet list items, `link` for the URLs, and `metadata` for the lines of the front matter.
+  The other values are `heading`, `list` for the bullet list items, `link` for the URL of each link or image, and `metadata` for the lines of the front matter.
+  A URL without link syntax is part of its paragraph.
 - `section`: The section, or a list of sections. Without it, the rule reads the whole ADR. The scope `metadata` takes no section.
 
 A section is one of `CONTEXT`, `DECISION_DRIVERS`, `CONSIDERED_OPTIONS`, `DECISION_OUTCOME`, `CONSEQUENCES`, `CONFIRMATION`, `PROS_AND_CONS` and `MORE_INFORMATION`.
-It ends at the next heading. With `includeSubsections: true`, it also contains its subsections.
+It ends at the next heading. With `includeSubsections: true`, it also contains its subsections, which the scope `heading` requires.
 
 ### Exit codes
 

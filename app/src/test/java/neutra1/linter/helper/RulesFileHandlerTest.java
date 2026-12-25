@@ -82,6 +82,13 @@ class RulesFileHandlerTest {
     }
 
     @Test
+    void runsNoCustomRuleForDirectory() throws Exception {
+        writeRulesFile("rules: {no-todo: {message: m, regex: {pattern: TODO, scope: link}}}");
+
+        assertEquals(List.of(), lint("decisions"));
+    }
+
+    @Test
     void isNotReportedInsideDirectory() throws Exception {
         writeRulesFile("rules: {}");
 
@@ -108,6 +115,7 @@ class RulesFileHandlerTest {
             "rules: {no-todo: {message: \"\\e[2Jm\", regex: {pattern: TODO}}}",
             "rules: {no-todo: {message: m, regex: {pattern: TODO, scope: metadata, section: CONTEXT}}}",
             "rules: {no-todo: {message: m, regex: {pattern: TODO, includeSubsections: true}}}",
+            "rules: {no-todo: {message: m, regex: {pattern: TODO, scope: heading, section: CONTEXT}}}",
             "rules: {no-todo: {message: m}}",
             "rules: {no-todo: {regex: {pattern: TODO}}}",
             "rules: {no-todo: {message: 1, regex: {pattern: TODO}}}",

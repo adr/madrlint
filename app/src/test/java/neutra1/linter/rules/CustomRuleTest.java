@@ -84,7 +84,7 @@ class CustomRuleTest {
             regex: {pattern: TODO, section: DECISION_OUTCOME, includeSubsections: true}             | 24 28 38
             regex: {pattern: TODO, section: [CONTEXT, CONSEQUENCES]}                                | 11 38
             regex: {pattern: TODO, scope: heading}                                                  | 6
-            regex: {pattern: Considered, scope: heading, section: CONTEXT}                          | ''
+            regex: {pattern: Con, scope: heading, section: DECISION_OUTCOME, includeSubsections: true} | 36
             regex: {pattern: TODO$, scope: list}                                                    | 14 15
             regex: {pattern: TODO, scope: link}                                                     | 24
             regex: {pattern: '^status: accepted$', scope: metadata}                                 | 2
@@ -105,9 +105,11 @@ class CustomRuleTest {
     @CsvSource(delimiter = '|', textBlock = """
             count: {section: DECISION_OUTCOME, unit: paragraph, most: 1} | ''
             regex: {pattern: hidden}                                     | ''
-            regex: {pattern: open TODO}                                  | 6 9 14
-            regex: {pattern: open TODO$, scope: list}                    | 14
-            regex: {pattern: '^http://', scope: link}                    | 25
+            regex: {pattern: open TODO}                                  | 6 9 12 17 30
+            regex: {pattern: open TODO$, scope: list}                    | 17
+            regex: {pattern: '^http://', scope: link}                    | 22
+            regex: {pattern: '^http://', scope: link, section: DECISION_OUTCOME} | 22
+            regex: {pattern: '^http://', scope: link, section: MORE_INFORMATION} | ''
             """)
     void readsMarkdownAsRendered(String settings, String expectedLines) throws Exception {
         Files.writeString(directory.resolve("adr.md"), """
@@ -122,9 +124,12 @@ class CustomRuleTest {
                 > A quote with an open
                 > TODO.
 
+                An open\\
+                TODO.
+
                 ## Considered Options
 
-                * PostgreSQL with an open
+                * PostgreSQL with an open <!-- hidden -->
                   TODO <!-- hidden -->
 
                 ## Decision Outcome
@@ -134,6 +139,10 @@ class CustomRuleTest {
                 | Option | Choice |
                 | ------ | ------ |
                 | MySQL  | no     |
+
+                ## More Information
+
+                An open <!-- hidden --> TODO remains.
 
                 [1]: http://example.org
                 """);

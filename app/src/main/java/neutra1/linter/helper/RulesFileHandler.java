@@ -100,8 +100,12 @@ public class RulesFileHandler {
         if (regex.containsKey("includeSubsections") && !regex.containsKey("section")){
             throw new IllegalArgumentException("Expected 'includeSubsections' with a 'section'.");
         }
+        boolean includeSubsections = getSetting(regex, "includeSubsections", Boolean.class, false);
+        if (scope == RegexScope.HEADING && regex.containsKey("section") && !includeSubsections){
+            throw new IllegalArgumentException("Expected 'includeSubsections: true' with a 'section' and the scope " + scope + ".");
+        }
         List<Section> sections = regex.containsKey("section") ? getSections(regex.get("section")) : List.of();
-        return new RegexRule(ruleName, message, sections, getSetting(regex, "includeSubsections", Boolean.class, false), scope, pattern);
+        return new RegexRule(ruleName, message, sections, includeSubsections, scope, pattern);
     }
 
     private List<Section> getSections(Object setting){
