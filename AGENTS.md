@@ -24,6 +24,8 @@ Notes for coding agents working on madrlint. User-facing documentation is in [RE
   Adding a source file or dependency means updating it; the JBang workflow verifies it compiles.
 - `RULES.md` describes every rule with a violating and a corrected example.
   Adding or changing a rule means updating it.
+- The section "Rules file" of `README.md` describes the rules file and the custom rules.
+  Changing one of them means updating it.
 - `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Add user-facing changes under `[Unreleased]`, linking the PR. CI validates it with [heylogs](https://github.com/nbbrd/heylogs).
 - Markdown is linted by markdownlint-cli2 (`.markdownlint-cli2.jsonc`).
