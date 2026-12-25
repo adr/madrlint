@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 
 import neutra1.linter.helper.IgnoreFileHandler;
 import neutra1.linter.helper.LintContext;
+import neutra1.linter.helper.RulesFileHandler;
 import neutra1.linter.models.records.Violation;
 
 public abstract class NamingRule extends AbstractRule{
@@ -78,6 +79,9 @@ public abstract class NamingRule extends AbstractRule{
                 continue;
             }
             String fileName = filePath.getFileName().toString();
+            if (fileName.equals(RulesFileHandler.RULES_FILE_NAME)){
+                continue;
+            }
             String path = filePath.toString();
             if (!fileName.contains(".md")) {
                 this.nonMarkdownFiles.add(path);

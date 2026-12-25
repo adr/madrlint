@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A `madrlint.yml` file in the ADR directory turns rules off for every ADR of that directory. It also adds custom rules, which limit the paragraphs or code blocks of a section or report text that matches a regular expression. [#49](https://github.com/adr/madrlint/pull/49)
 - `RULES.md` describes each rule with examples of violations and their fixes. [#44](https://github.com/adr/madrlint/pull/44)
 
 ### Fixed

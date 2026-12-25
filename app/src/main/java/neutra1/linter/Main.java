@@ -5,15 +5,18 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
+import java.util.stream.Collectors;
 
 import neutra1.linter.core.ASTTraverser;
 import neutra1.linter.core.Reporter;
 import neutra1.linter.helper.IgnoreFileHandler;
 import neutra1.linter.helper.LintContext;
+import neutra1.linter.helper.RulesFileHandler;
 import neutra1.linter.models.enums.OutputFormat;
 import neutra1.linter.rules.AbstractRule;
 import neutra1.linter.rules.IFileRule;
@@ -95,6 +98,7 @@ public class Main implements Callable<Integer> {
             new Rule43(),
             new Rule44()
         );
+        Set<Integer> ruleNumbers = rules.stream().map(rule -> rule.getRuleNumber()).collect(Collectors.toSet());
         
         if (Files.isRegularFile(Paths.get(internalPath))){
             if (ignoreFileHandler.isIgnored(internalPath)){
@@ -115,6 +119,24 @@ public class Main implements Callable<Integer> {
         }
         else {
             System.out.println(RED + "Error: Path " + userPath + " does not exist." + RESET);
+            System.exit(1);
+        }
+        Path madrPath = Paths.get(internalPath);
+        Path adrDirectory = Files.isDirectory(madrPath) ? madrPath : madrPath.getParent();
+        try {
+            RulesFileHandler rulesFileHandler = new RulesFileHandler(adrDirectory, ruleNumbers);
+            disabledRules.addAll(rulesFileHandler.getDisabledRules());
+            if (Files.isRegularFile(madrPath)){
+                rules = new ArrayList<>(rules);
+                rules.addAll(rulesFileHandler.getCustomRules());
+            }
+        }
+        catch (Exception e){
+            // The message of an IOException can be a bare path or 'Input length = 1', so its type states the cause
+            String cause = (e instanceof IOException) ? e.toString() : String.valueOf(e.getMessage());
+            // The message quotes the file, which could contain a GitHub Actions workflow command: '::' at the start of a line, or '##[' anywhere
+            String message = cause.replaceAll("\\p{Cc}", " ").replace("##[", "## [");
+            System.out.println(RED + "Error: unable to read rules file " + RulesFileHandler.RULES_FILE_NAME + " for " + userPath + ": " + message + RESET);
             System.exit(1);
         }
         // astTraverser.getOutput().toString().lines().forEach(System.out::println);

@@ -35,6 +35,8 @@ dependencies {
     implementation("com.vladsch.flexmark:flexmark-ext-yaml-front-matter:0.64.8")
     //YAML linter
     implementation("com.github.sbaudoin:yamllint:1.6.1")
+    // SnakeYAML for the rules file
+    implementation("org.yaml:snakeyaml:2.2")
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
