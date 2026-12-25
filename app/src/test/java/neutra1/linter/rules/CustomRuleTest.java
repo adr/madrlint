@@ -1,4 +1,4 @@
-package neutra1.linter.rules.impl.file;
+package neutra1.linter.rules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

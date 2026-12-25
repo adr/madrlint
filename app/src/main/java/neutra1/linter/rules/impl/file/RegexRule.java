@@ -54,13 +54,19 @@ public class RegexRule extends CustomRule implements IFileRule {
     }
 
     private List<Entry> getEntries(){
-        return switch (scope) {
-            case PARAGRAPH -> traverser.getParagraphInfoList().stream().map(paragraphInfo -> new Entry(paragraphInfo.text(), paragraphInfo.startLineNumber())).toList();
-            case HEADING -> traverser.getHeadingInfoList().stream().map(headingInfo -> new Entry(headingInfo.text(), headingInfo.startLineNumber())).toList();
-            case LIST -> getListEntries();
-            case LINK -> traverser.getLinkInfoList().stream().map(linkInfo -> new Entry(linkInfo.url(), linkInfo.startLineNumber())).toList();
-            case METADATA -> getMetadataEntries();
-        };
+        if (scope == RegexScope.HEADING){
+            return traverser.getHeadingInfoList().stream().map(headingInfo -> new Entry(headingInfo.text(), headingInfo.startLineNumber())).toList();
+        }
+        else if (scope == RegexScope.LIST){
+            return getListEntries();
+        }
+        else if (scope == RegexScope.LINK){
+            return traverser.getLinkInfoList().stream().map(linkInfo -> new Entry(linkInfo.url(), linkInfo.startLineNumber())).toList();
+        }
+        else if (scope == RegexScope.METADATA){
+            return getMetadataEntries();
+        }
+        return traverser.getParagraphInfoList().stream().map(paragraphInfo -> new Entry(paragraphInfo.text(), paragraphInfo.startLineNumber())).toList();
     }
 
     private List<Entry> getListEntries(){
