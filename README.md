@@ -99,7 +99,7 @@ Its violations are reported under its name, and `enable: false` turns it off.
 
 - `pattern`: The regular expression. A line break inside an entry is read as a space, and HTML blocks and comments are ignored.
 - `scope`: The entries to read. The default is `paragraph`, which includes tables, lists and quotes.
-  The other values are `heading`, `list` for the bullet list items, `link` for the URL of each link or image, and `metadata` for the lines of the front matter.
+  The other values are `heading`, `list` for the list items, `link` for the URL of each link or image, and `metadata` for the lines of the front matter.
   A URL without link syntax is part of its paragraph.
 - `section`: The section, or a list of sections. Without it, the rule reads the whole ADR. The scope `metadata` takes no section.
 

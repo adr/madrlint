@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +14,8 @@ import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -107,8 +110,8 @@ class RulesFileHandlerTest {
             "rules: {MADR31: {enable: 'false'}}",
             "rules: {MADR31: {enable: false, level: error}}",
             "rules: {MADR3: {enable: false}}",
-            "rules: {31: {enable: false}}",
-            "rules: {No_Todo: {enable: false}}",
+            "rules: {31: {message: m, regex: {pattern: TODO}}}",
+            "rules: {No_Todo: {message: m, regex: {pattern: TODO}}}",
             "rules: {madr31: {enable: false}}",
             "rules: {no-todo: {enable: false}}",
             "rules: {no-todo: {message: '##[error]m', regex: {pattern: TODO}}}",
@@ -160,6 +163,15 @@ class RulesFileHandlerTest {
         writeRulesFile(content);
 
         assertThrows(YAMLException.class, () -> new RulesFileHandler(directory.resolve("decisions"), Set.of(31)));
+    }
+
+    // Windows needs a privilege to create a link
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void rejectsBrokenLink() throws Exception {
+        Files.createSymbolicLink(directory.resolve("decisions/madrlint.yml"), Path.of("missing.yml"));
+
+        assertThrows(NoSuchFileException.class, () -> new RulesFileHandler(directory.resolve("decisions"), Set.of(31)));
     }
 
     @Test

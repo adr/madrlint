@@ -2,6 +2,7 @@ package neutra1.linter.helper;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -35,7 +36,8 @@ public class RulesFileHandler {
      */
     public RulesFileHandler(Path adrDirectory, Set<Integer> ruleNumbers) throws IOException {
         Path rulesFile = adrDirectory.resolve(RULES_FILE_NAME);
-        if (!Files.exists(rulesFile)){
+        // A broken link is an error, not a missing file
+        if (Files.notExists(rulesFile, LinkOption.NOFOLLOW_LINKS)){
             return;
         }
         LoaderOptions loaderOptions = new LoaderOptions();

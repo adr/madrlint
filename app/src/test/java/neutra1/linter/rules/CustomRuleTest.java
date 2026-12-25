@@ -150,6 +150,46 @@ class CustomRuleTest {
         reportsLines(settings, expectedLines);
     }
 
+    @ParameterizedTest(name = "{0} {1} -> {2}")
+    @CsvSource(delimiter = '|', textBlock = """
+            Use `<!--` to open, TODO, and `-->` to close.  | regex: {pattern: TODO}                      | 1
+            Use \\<!-- to open, TODO, and --> to close.     | regex: {pattern: TODO}                      | 1
+            Use `<!--` to open a comment. <!-- TODO -->    | regex: {pattern: TODO}                      | ''
+            Two hyphens <!-- a -- TODO --> in a comment.   | regex: {pattern: TODO}                      | ''
+            An escaped backslash \\\\<!-- TODO -->.          | regex: {pattern: TODO}                      | ''
+            An open <!-- a --><!-- b --> TODO.             | regex: {pattern: open TODO}                 | 1
+            A path `C:\\\\nTODO` in code.                    | regex: {pattern: 'C:\\\\ TODO'}               | 1
+            A path C:\\\\\\nTODO.                             | regex: {pattern: 'C:\\\\\\\\ TODO'}             | 1
+            An open\\\\\\\\nTODO.                              | regex: {pattern: 'open\\\\\\\\ TODO'}           | 1
+            '## Open <!-- a --> TODO'                      | regex: {pattern: Open TODO, scope: heading} | 1
+            '## <!-- a --> Open'                           | regex: {pattern: ^Open, scope: heading}     | 1
+            '## **Storage <!-- TODO --> choice**'          | regex: {pattern: TODO, scope: heading}      | ''
+            Open <!-- a --> TODO\\n===                      | regex: {pattern: Open TODO, scope: heading} | 1
+            1. PostgreSQL\\n2. MySQL TODO\\n   * nested TODO | regex: {pattern: TODO, scope: list}         | 2 3
+            """)
+    void readsTextThatParserRenders(String adr, String settings, String expectedLines) throws Exception {
+        Files.writeString(directory.resolve("adr.md"), adr.replace("\\n", "\n"));
+
+        assertEquals(violationsAt(expectedLines), lintCustomRule(settings));
+    }
+
+    @Test
+    void readsFrontMatterThatYamllintCannotRead() throws Exception {
+        Files.writeString(directory.resolve("adr.md"), "---\nstatus: TODO \1\n---\n");
+
+        assertEquals(violationsAt("2"), lintCustomRule("regex: {pattern: TODO, scope: metadata}"));
+    }
+
+    @Test
+    void reportsPatternThatOverflowsStack() throws Exception {
+        Files.writeString(directory.resolve("adr.md"), "A short TODO.\n\n" + "word ".repeat(20_000));
+
+        assertEquals("""
+                adr.md:1 [custom] the message
+                adr.md:3 [custom] The pattern overflows the stack on this text. Use a simpler pattern.""",
+                lintCustomRule("regex: {pattern: '(\\w|\\s)*TODO'}"));
+    }
+
     @ParameterizedTest
     @CsvSource({"true, 6", "false, ''"})
     void readsEnable(boolean enable, String expectedLines) throws Exception {
@@ -210,6 +250,19 @@ class CustomRuleTest {
 
     private String violationsAt(String lines){
         return lines.isEmpty() ? "" : Arrays.stream(lines.split(" ")).map("adr.md:%s [custom] the message"::formatted).collect(Collectors.joining("\n"));
+    }
+
+    /**
+     * Returns the violations of one custom rule, without those of the other rules.
+     */
+    private String lintCustomRule(String settings) throws Exception {
+        Files.writeString(directory.resolve("madrlint.yml"), """
+                rules:
+                  custom:
+                    message: the message
+                    %s
+                """.formatted(settings));
+        return lint().lines().filter(line -> line.contains("[custom]")).collect(Collectors.joining("\n"));
     }
 
     /**

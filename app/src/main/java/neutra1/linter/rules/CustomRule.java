@@ -38,6 +38,10 @@ public abstract class CustomRule extends AbstractRule {
     }
 
     protected void report(int lineNumber){
+        report(lineNumber, message);
+    }
+
+    protected void report(int lineNumber, String message){
         reporter.report(new Violation(ruleName, message, lineNumber));
     }
 }
